@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GCal Coordinator — Left-to-Right Architecture</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1600px;
+    height: 920px;
+    overflow: hidden;
+    background: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  svg {
+    display: block;
+    width: 1600px;
+    height: 920px;
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 920" width="1600" height="920">
+  <defs>
+    <marker id="arrowBlue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#2563EB" />
+    </marker>
+    <marker id="arrowSlate" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#64748B" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#059669" />
+    </marker>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.06" />
+    </filter>
+  </defs>
+
+  <!-- Clean Canvas Background -->
+  <rect x="0" y="0" width="1600" height="920" fill="#F8FAFC" />
+  <!-- Subtle Top Accent Bar (Google Calendar 4-color rhythm) -->
+  <rect x="0" y="0" width="400" height="7" fill="#4285F4" />
+  <rect x="400" y="0" width="400" height="7" fill="#34A853" />
+  <rect x="800" y="0" width="400" height="7" fill="#FBBC05" />
+  <rect x="1200" y="0" width="400" height="7" fill="#EA4335" />
+
+  <!-- Header -->
+  <g transform="translate(56, 46)">
+    <!-- Calendar Icon Badge -->
+    <rect x="0" y="4" width="58" height="58" rx="14" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2" />
+    <rect x="11" y="15" width="36" height="36" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5" />
+    <rect x="11" y="15" width="36" height="12" rx="5" fill="#2563EB" />
+    <text x="29" y="44" text-anchor="middle" font-size="16" font-weight="800" fill="#1E3A8A">31</text>
+
+    <text x="78" y="34" font-size="34" font-weight="800" fill="#0F172A" letter-spacing="-0.6">GCal Coordinator</text>
+    <rect x="372" y="9" width="136" height="28" rx="14" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1.5" />
+    <text x="440" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">ZERO-PII SKILL</text>
+
+    <rect x="520" y="9" width="212" height="28" rx="14" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5" />
+    <text x="626" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#1D4ED8">ANTIGRAVITY + CLAUDE</text>
+
+    <text x="78" y="61" font-size="17" font-weight="500" fill="#475569">
+      Install once. Answer 5 questions. Auto-coordinate Google Calendar events with zero personal data in the repo.
+    </text>
+
+    <!-- Right-side GitHub Pill -->
+    <rect x="1128" y="12" width="360" height="44" rx="10" fill="#0F172A" />
+    <text x="1308" y="39" text-anchor="middle" font-size="14" font-weight="600" fill="#F8FAFC">github.com/khanimation/gcal-coordinator</text>
+  </g>
+
+  <!-- Step Direction Connectors (Drawn BEFORE Nodes) -->
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 390 420 L 434 420" fill="none" stroke="#2563EB" stroke-width="3.5" marker-end="url(#arrowBlue)" />
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 780 420 L 824 420" fill="none" stroke="#2563EB" stroke-width="3.5" marker-end="url(#arrowBlue)" />
+  <!-- Arrow 3 -> 4 -->
+  <path d="M 1170 420 L 1214 420" fill="none" stroke="#059669" stroke-width="3.5" marker-end="url(#arrowGreen)" />
+
+  <!-- =================================================================== -->
+  <!-- COLUMN 1: NATURAL INPUT (x=56, w=334) -->
+  <!-- =================================================================== -->
+  <g filter="url(#cardShadow)">
+    <rect x="56" y="142" width="334" height="572" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+    <!-- Top Header Band -->
+    <path d="M 56 160 Q 56 142 74 142 L 372 142 Q 390 142 390 160 L 390 206 L 56 206 Z" fill="#EFF6FF" />
+    <line x1="56" y1="206" x2="390" y2="206" stroke="#BFDBFE" stroke-width="1.5" />
+  </g>
+  <rect x="78" y="159" width="30" height="30" rx="8" fill="#2563EB" />
+  <text x="93" y="180" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">1</text>
+  <text x="120" y="176" font-size="16" font-weight="800" fill="#1E3A8A" letter-spacing="0.4">NATURAL INPUT</text>
+  <text x="120" y="195" font-size="13" font-weight="500" fill="#3B82F6">Voice, chat, or casual phrasing</text>
+
+  <!-- Input Bubbles -->
+  <g transform="translate(78, 228)">
+    <rect x="0" y="0" width="290" height="72" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5" />
+    <text x="16" y="25" font-size="12" font-weight="700" fill="#2563EB">SCHEDULE EVENT</text>
+    <text x="16" y="46" font-size="14" font-weight="600" fill="#0F172A">"Add soccer Saturday 10am</text>
+    <text x="16" y="63" font-size="14" font-weight="600" fill="#0F172A">at the field to my calendar"</text>
+
+    <rect x="0" y="88" width="290" height="72" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5" />
+    <text x="16" y="113" font-size="12" font-weight="700" fill="#2563EB">SMART ROUTING</text>
+    <text x="16" y="134" font-size="14" font-weight="600" fill="#0F172A">"Remind me about the dentist</text>
+    <text x="16" y="151" font-size="14" font-weight="600" fill="#0F172A">Friday at 2pm"</text>
+
+    <rect x="0" y="176" width="290" height="72" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5" />
+    <text x="16" y="201" font-size="12" font-weight="700" fill="#2563EB">FIND AVAILABILITY</text>
+    <text x="16" y="222" font-size="14" font-weight="600" fill="#0F172A">"Find a 30-min slot with Alex</text>
+    <text x="16" y="239" font-size="14" font-weight="600" fill="#0F172A">tomorrow afternoon"</text>
+
+    <rect x="0" y="264" width="290" height="72" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5" />
+    <text x="16" y="289" font-size="12" font-weight="700" fill="#2563EB">SOLO ESCAPE HATCH</text>
+    <text x="16" y="310" font-size="14" font-weight="600" fill="#0F172A">"Block Friday 1–3pm for deep</text>
+    <text x="16" y="327" font-size="14" font-weight="600" fill="#0F172A">work, just for me"</text>
+
+    <!-- Bottom Pill -->
+    <rect x="0" y="356" width="290" height="104" rx="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5" />
+    <text x="16" y="382" font-size="13" font-weight="800" fill="#1E40AF">Handles Garbled Dictation</text>
+    <text x="16" y="405" font-size="13.5" fill="#1E3A8A">"gcal", "G Cal", "Gee-cal", "my cal"</text>
+    <text x="16" y="425" font-size="13.5" fill="#1E3A8A">and dated reminders all route</text>
+    <text x="16" y="445" font-size="13.5" font-weight="700" fill="#1D4ED8">straight to Google Calendar.</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- COLUMN 2: 5-QUESTION ONBOARDING -> LOCAL PROFILE (x=446, w=334) -->
+  <!-- =================================================================== -->
+  <g filter="url(#cardShadow)">
+    <rect x="446" y="142" width="334" height="572" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+    <path d="M 446 160 Q 446 142 464 142 L 762 142 Q 780 142 780 160 L 780 206 L 446 206 Z" fill="#F5F3FF" />
+    <line x1="446" y1="206" x2="780" y2="206" stroke="#DDD6FE" stroke-width="1.5" />
+  </g>
+  <rect x="468" y="159" width="30" height="30" rx="8" fill="#7C3AED" />
+  <text x="483" y="180" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">2</text>
+  <text x="510" y="176" font-size="16" font-weight="800" fill="#4C1D95" letter-spacing="0.4">5-QUESTION PROFILE</text>
+  <text x="510" y="195" font-size="13" font-weight="500" fill="#7C3AED">Saved locally, zero PII in skill</text>
+
+  <g transform="translate(468, 228)">
+    <!-- File Path Chip -->
+    <rect x="0" y="0" width="290" height="40" rx="10" fill="#1E1B4B" />
+    <text x="145" y="24" text-anchor="middle" font-size="10.8" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#E0E7FF">~/.config/gcal-coordinator/profile.yaml</text>
+
+    <!-- 5 Onboarding Items -->
+    <rect x="0" y="54" width="290" height="68" rx="12" fill="#FAF5FF" stroke="#E9D5FF" stroke-width="1.5" />
+    <text x="16" y="79" font-size="13" font-weight="800" fill="#6D28D9">Q1 · Calendar &amp; Timezone</text>
+    <text x="16" y="102" font-size="13.5" fill="#334155">Auto-detected from Google Calendar</text>
+
+    <rect x="0" y="134" width="290" height="68" rx="12" fill="#FAF5FF" stroke="#E9D5FF" stroke-width="1.5" />
+    <text x="16" y="159" font-size="13" font-weight="800" fill="#6D28D9">Q2 · Always-Invite People</text>
+    <text x="16" y="182" font-size="13.5" fill="#334155">Spouse, partner, or assistant (optional)</text>
+
+    <rect x="0" y="214" width="290" height="68" rx="12" fill="#FAF5FF" stroke="#E9D5FF" stroke-width="1.5" />
+    <text x="16" y="239" font-size="13" font-weight="800" fill="#6D28D9">Q3 · Keyword Invite Groups</text>
+    <text x="16" y="262" font-size="13.5" fill="#334155">Kids, school, sports, projects → emails</text>
+
+    <rect x="0" y="294" width="290" height="68" rx="12" fill="#FAF5FF" stroke="#E9D5FF" stroke-width="1.5" />
+    <text x="16" y="319" font-size="13" font-weight="800" fill="#6D28D9">Q4 · Saved Place Shortcuts</text>
+    <text x="16" y="342" font-size="13.5" fill="#334155">"soccer field" → full Maps address</text>
+
+    <rect x="0" y="374" width="290" height="86" rx="12" fill="#FAF5FF" stroke="#E9D5FF" stroke-width="1.5" />
+    <text x="16" y="399" font-size="13" font-weight="800" fill="#6D28D9">Q5 · Your Scheduling Defaults</text>
+    <text x="16" y="421" font-size="13.5" fill="#334155">Default duration, conflict checks,</text>
+    <text x="16" y="441" font-size="13.5" fill="#334155">email invites &amp; confirm-before-write</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- COLUMN 3: GUARDRAILS & COORDINATION ENGINE (x=836, w=334) -->
+  <!-- =================================================================== -->
+  <g filter="url(#cardShadow)">
+    <rect x="836" y="142" width="334" height="572" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+    <path d="M 836 160 Q 836 142 854 142 L 1152 142 Q 1170 142 1170 160 L 1170 206 L 836 206 Z" fill="#FFFBEB" />
+    <line x1="836" y1="206" x2="1170" y2="206" stroke="#FDE68A" stroke-width="1.5" />
+  </g>
+  <rect x="858" y="159" width="30" height="30" rx="8" fill="#D97706" />
+  <text x="873" y="180" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">3</text>
+  <text x="900" y="176" font-size="16" font-weight="800" fill="#78350F" letter-spacing="0.4">SMART GUARDRAILS</text>
+  <text x="900" y="195" font-size="13" font-weight="500" fill="#B45309">What makes it reliable every time</text>
+
+  <g transform="translate(858, 228)">
+    <!-- Rule 0 Box (Red/Amber Highlight) -->
+    <rect x="0" y="0" width="290" height="92" rx="12" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5" />
+    <text x="16" y="25" font-size="13" font-weight="800" fill="#B91C1C">RULE 0 · GOOGLE CALENDAR ONLY</text>
+    <text x="16" y="47" font-size="13.5" fill="#7F1D1D">Never outputs .ics files, Apple Cal</text>
+    <text x="16" y="66" font-size="13.5" fill="#7F1D1D">deep links, or fake template URLs.</text>
+    <text x="16" y="83" font-size="12.5" font-weight="700" fill="#991B1B">Fails loud if disconnected.</text>
+
+    <rect x="0" y="108" width="290" height="76" rx="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5" />
+    <text x="16" y="133" font-size="13" font-weight="800" fill="#92400E">CONFLICT &amp; FREE/BUSY CHECK</text>
+    <text x="16" y="154" font-size="13.5" fill="#334155">Reads your day + guest availability</text>
+    <text x="16" y="172" font-size="13.5" fill="#334155">before booking so nothing collides.</text>
+
+    <rect x="0" y="198" width="290" height="76" rx="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5" />
+    <text x="16" y="223" font-size="13" font-weight="800" fill="#92400E">DYNAMIC INVITEE MATCHING</text>
+    <text x="16" y="244" font-size="13.5" fill="#334155">Auto-merges always-invite + matched</text>
+    <text x="16" y="262" font-size="13.5" fill="#334155">keyword groups (deduplicated).</text>
+
+    <rect x="0" y="288" width="290" height="76" rx="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5" />
+    <text x="16" y="313" font-size="13" font-weight="800" fill="#92400E">MAPS ADDRESS RESOLUTION</text>
+    <text x="16" y="334" font-size="13.5" fill="#334155">Expands saved nicknames to clean,</text>
+    <text x="16" y="352" font-size="13.5" fill="#334155">one-tap Google Maps addresses.</text>
+
+    <rect x="0" y="378" width="290" height="82" rx="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5" />
+    <text x="16" y="403" font-size="13" font-weight="800" fill="#92400E">SAFE WRITE &amp; DELETE GATES</text>
+    <text x="16" y="424" font-size="13.5" fill="#334155">Always confirms before deleting and</text>
+    <text x="16" y="443" font-size="13.5" fill="#334155">respects your guest-preview toggle.</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- COLUMN 4: LIVE GOOGLE CALENDAR ACTION (x=1226, w=318) -->
+  <!-- =================================================================== -->
+  <g filter="url(#cardShadow)">
+    <rect x="1226" y="142" width="318" height="572" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+    <path d="M 1226 160 Q 1226 142 1244 142 L 1526 142 Q 1544 142 1544 160 L 1544 206 L 1226 206 Z" fill="#ECFDF5" />
+    <line x1="1226" y1="206" x2="1544" y2="206" stroke="#A7F3D0" stroke-width="1.5" />
+  </g>
+  <rect x="1248" y="159" width="30" height="30" rx="8" fill="#059669" />
+  <text x="1263" y="180" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">4</text>
+  <text x="1290" y="176" font-size="16" font-weight="800" fill="#065F46" letter-spacing="0.4">LIVE EXECUTION</text>
+  <text x="1290" y="195" font-size="13" font-weight="500" fill="#059669">Cross-agent &amp; verified</text>
+
+  <g transform="translate(1248, 228)">
+    <!-- Backend Auto-Detect Box -->
+    <rect x="0" y="0" width="274" height="120" rx="12" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.5" />
+    <text x="16" y="25" font-size="12.5" font-weight="800" fill="#166534">AUTO-DETECTS BACKEND</text>
+    <rect x="16" y="38" width="242" height="28" rx="7" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.2" />
+    <text x="28" y="57" font-size="13" font-weight="700" fill="#0F172A">1. Antigravity gcalendar CLI</text>
+    <rect x="16" y="74" width="242" height="28" rx="7" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+    <text x="28" y="93" font-size="13" font-weight="600" fill="#334155">2. Google Calendar MCP / CLI</text>
+
+    <!-- Full Lifecycle Grid -->
+    <rect x="0" y="138" width="274" height="114" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5" />
+    <text x="16" y="163" font-size="12.5" font-weight="800" fill="#334155">FULL CALENDAR LIFECYCLE</text>
+    <!-- 6 small chips -->
+    <rect x="16" y="176" width="76" height="28" rx="7" fill="#EFF6FF" />
+    <text x="54" y="195" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">Create</text>
+    <rect x="100" y="176" width="76" height="28" rx="7" fill="#EFF6FF" />
+    <text x="138" y="195" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">Read</text>
+    <rect x="184" y="176" width="74" height="28" rx="7" fill="#EFF6FF" />
+    <text x="221" y="195" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">Update</text>
+
+    <rect x="16" y="212" width="76" height="28" rx="7" fill="#ECFDF5" />
+    <text x="54" y="231" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">Free/Busy</text>
+    <rect x="100" y="212" width="76" height="28" rx="7" fill="#ECFDF5" />
+    <text x="138" y="231" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">RSVP</text>
+    <rect x="184" y="212" width="74" height="28" rx="7" fill="#FEF2F2" />
+    <text x="221" y="231" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B91C1C">Delete</text>
+
+    <!-- Confirmation Card Preview -->
+    <rect x="0" y="270" width="274" height="190" rx="14" fill="#0F172A" />
+    <circle cx="24" cy="296" r="7" fill="#22C55E" />
+    <text x="40" y="301" font-size="13" font-weight="800" fill="#86EFAC">Created in Google Calendar</text>
+    <text x="18" y="329" font-size="15" font-weight="700" fill="#FFFFFF">Soccer Practice</text>
+    <text x="18" y="354" font-size="13" fill="#CBD5E1">Sat, Jun 7 · 10:00 AM – 12:00 PM</text>
+    <text x="18" y="376" font-size="13" fill="#CBD5E1">500 Park Ave, Springfield, IL</text>
+    <text x="18" y="398" font-size="12.5" fill="#93C5FD">Invited: partner@, kid1@, kid2@</text>
+    <rect x="18" y="416" width="238" height="28" rx="7" fill="#1E293B" />
+    <text x="137" y="435" text-anchor="middle" font-size="12" font-weight="600" fill="#38BDF8">Direct Google Calendar Event Link</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- BOTTOM PORTABILITY & PRIVACY STRIP -->
+  <!-- =================================================================== -->
+  <g transform="translate(56, 748)">
+    <rect x="0" y="0" width="1488" height="122" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#cardShadow)" />
+    <text x="28" y="32" font-size="13" font-weight="800" fill="#475569" letter-spacing="0.8">WHY IT IS BUILT TO SHARE PUBLICLY (ZERO-PII FLOW)</text>
+
+    <!-- Bottom Flow Arrows (behind pills) -->
+    <path d="M 332 76 L 378 76" fill="none" stroke="#64748B" stroke-width="2.5" marker-end="url(#arrowSlate)" />
+    <path d="M 692 76 L 738 76" fill="none" stroke="#64748B" stroke-width="2.5" marker-end="url(#arrowSlate)" />
+    <path d="M 1052 76 L 1098 76" fill="none" stroke="#64748B" stroke-width="2.5" marker-end="url(#arrowSlate)" />
+
+    <!-- Step A -->
+    <rect x="28" y="48" width="304" height="56" rx="11" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" />
+    <text x="44" y="72" font-size="13.5" font-weight="800" fill="#0F172A">1. Clone Public Skill Repo</text>
+    <text x="44" y="92" font-size="12.5" fill="#475569">0 emails, 0 names, 0 hardcoded rules</text>
+
+    <!-- Step B -->
+    <rect x="388" y="48" width="304" height="56" rx="11" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2" />
+    <text x="404" y="72" font-size="13.5" font-weight="800" fill="#1E3A8A">2. Connect Google Calendar</text>
+    <text x="404" y="92" font-size="12.5" fill="#1D4ED8">Install Google Calendar plugin in Antigravity</text>
+
+    <!-- Step C -->
+    <rect x="748" y="48" width="304" height="56" rx="11" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.2" />
+    <text x="764" y="72" font-size="13.5" font-weight="800" fill="#4C1D95">3. Answer 5 Setup Questions</text>
+    <text x="764" y="92" font-size="12.5" fill="#6D28D9">Saves private local profile.yaml (chmod 600)</text>
+
+    <!-- Step D -->
+    <rect x="1108" y="48" width="352" height="56" rx="11" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.2" />
+    <text x="1124" y="72" font-size="13.5" font-weight="800" fill="#065F46">4. Coordinate Naturally Every Day</text>
+    <text x="1124" y="92" font-size="12.5" fill="#047857">Update rules anytime without touching the skill</text>
+  </g>
+</svg>
+</body>
+</html>
